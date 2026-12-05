@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Question Bank Generator</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <header class="hero">
+        <div class="logo">AI</div>
+        <p class="eyebrow">SMART LEARNING • POWERED BY GEMINI</p>
+        <h1>AI Question Bank Generator</h1>
+        <p class="hero-description">
+            Transform your study materials into intelligent question papers
+            using Gemini AI and Bloom's Taxonomy.
+        </p>
+    </header>
+
+    <!-- Upload Section -->
+    <section class="upload-box">
+        <div class="section-heading">
+            <span class="section-icon">📄</span>
+            <div>
+                <h2>Upload Study Material</h2>
+                <p>Upload your PDF and let AI generate questions for you.</p>
+            </div>
+        </div>
+
+
+<form method="POST"
+      action="/upload"
+      enctype="multipart/form-data">
+
+    <div class="settings-grid">
+
+        <div class="input-group">
+            <label for="num_mcqs">Number of MCQs</label>
+            <input type="number"
+                   id="num_mcqs"
+                   name="num_mcqs"
+                   min="0"
+                   value="{{ num_mcqs|default(5) }}"
+                   required>
+        </div>
+
+        <div class="input-group">
+            <label for="num_descriptive">
+                Number of Descriptive Questions
+            </label>
+            <input type="number"
+                   id="num_descriptive"
+                   name="num_descriptive"
+                   min="0"
+                   value="{{ num_descriptive|default(5) }}"
+                   required>
+        </div>
+
+        <div class="input-group">
+            <label for="total_marks">Total Marks</label>
+            <input type="number"
+                   id="total_marks"
+                   name="total_marks"
+                   min="1"
+                   value="{{ total_marks|default(50) }}"
+                   required>
+        </div>
+
+    </div>
+
+    <label for="file">Upload Study Material (PDF)</label>
+
+    <input type="file"
+           id="file"
+           name="file"
+           accept=".pdf"
+           required>
+
+    <button type="submit">
+        Generate Question Bank
+    </button>
+
+</form>
+
+    </section>
+
+    {% if summary %}
+
+    <!-- Summary Section -->
+    <section class="result-box">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">OVERVIEW</p>
+                <h2>Question Paper Summary</h2>
+                <p>Here's an overview of your generated question paper.</p>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+                <div class="stat-icon">📚</div>
+                <h3>{{ summary.total_questions }}</h3>
+                <p>Total Questions</p>
+            </div>
+
+            <div class="summary-card">
+                <div class="stat-icon">☑️</div>
+                <h3>{{ summary.total_mcqs }}</h3>
+                <p>Multiple Choice</p>
+            </div>
+
+            <div class="summary-card">
+                <div class="stat-icon">📝</div>
+                <h3>{{ summary.total_descriptive }}</h3>
+                <p>Descriptive</p>
+            </div>
+
+            <div class="summary-card">
+                <div class="stat-icon">⭐</div>
+                <h3>{{ summary.total_marks }}</h3>
+                <p>Total Marks</p>
+            </div>
+
+        </div>
+    </section>
+
+    {% endif %}
+
+    <!-- MCQ Section -->
+    {% if mcqs %}
+
+    <section class="result-box">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">SECTION 01</p>
+                <h2>Multiple Choice Questions</h2>
+                <p>Test your knowledge with AI-generated MCQs.</p>
+            </div>
+            <span class="count-badge">{{ mcqs|length }} Questions</span>
+        </div>
+
+        {% for mcq in mcqs %}
+
+        <div class="question-card">
+            <div class="question-top">
+                <span class="question-number">QUESTION {{ loop.index }}</span>
+                <span class="level-badge">{{ mcq.bloom_level }}</span>
+            </div>
+
+            <h3>{{ mcq.question }}</h3>
+
+            <div class="options-list">
+                {% for key, value in mcq.options.items() %}
+                    <div class="option">
+                        <span class="option-letter">{{ key }}</span>
+                        <span>{{ value }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="answer-info">
+                <p>
+                    <strong>Correct Answer:</strong>
+                    <span>{{ mcq.answer }}</span>
+                </p>
+                <p>
+                    <strong>Marks:</strong>
+                    <span>{{ mcq.marks }}</span>
+                </p>
+            </div>
+        </div>
+
+        {% endfor %}
+    </section>
+
+    {% endif %}
+
+    <!-- Descriptive Questions -->
+    {% if descriptive %}
+
+    <section class="result-box">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">SECTION 02</p>
+                <h2>Descriptive Questions</h2>
+                <p>Explore questions that require detailed answers.</p>
+            </div>
+            <span class="count-badge">{{ descriptive|length }} Questions</span>
+        </div>
+
+        {% for item in descriptive %}
+
+        <div class="question-card">
+            <div class="question-top">
+                <span class="question-number">QUESTION {{ loop.index }}</span>
+                <span class="level-badge">{{ item.bloom_level }}</span>
+            </div>
+
+            <h3>{{ item.question }}</h3>
+
+            <div class="answer-info">
+                <p>
+                    <strong>Bloom's Level:</strong>
+                    <span>{{ item.bloom_level }}</span>
+                </p>
+                <p>
+                    <strong>Marks:</strong>
+                    <span>{{ item.marks }}</span>
+                </p>
+            </div>
+        </div>
+
+        {% endfor %}
+    </section>
+
+    {% endif %}
+
+    <!-- Bloom's Taxonomy Chart -->
+    {% if summary %}
+
+    <section class="result-box">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">PERFORMANCE ANALYTICS</p>
+                <h2>Bloom's Taxonomy Analysis</h2>
+                <p>Distribution of questions across six cognitive levels.</p>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="bloomChart"></canvas>
+        </div>
+    </section>
+
+    <!-- Download Section -->
+    <section class="result-box download-box">
+        <div>
+            <p class="eyebrow">YOUR QUESTION PAPER IS READY</p>
+            <h2>Download Your Question Bank</h2>
+            <p>Save your generated question paper in your preferred format.</p>
+        </div>
+
+        <div class="download-buttons">
+            <a href="{{ url_for('download_pdf') }}" class="download-btn pdf-btn">
+                ↓ Download PDF
+            </a>
+
+            <a href="{{ url_for('download_word') }}" class="download-btn word-btn">
+                ↓ Download Word
+            </a>
+        </div>
+    </section>
+
+    {% endif %}
+
+    <!-- Existing Questions -->
+    {% if existing_questions %}
+
+    <section class="result-box">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">SOURCE DOCUMENT</p>
+                <h2>Existing Questions in PDF</h2>
+                <p>Questions detected in your uploaded study material.</p>
+            </div>
+            <span class="count-badge">{{ existing_questions|length }} Questions</span>
+        </div>
+
+        <ol class="existing-list">
+            {% for question in existing_questions %}
+                <li>{{ question }}</li>
+            {% endfor %}
+        </ol>
+
+        <div class="download-buttons">
+            <a href="{{ url_for('download_existing_pdf') }}"
+               class="download-btn pdf-btn">
+                ↓ Download PDF
+            </a>
+
+            <a href="{{ url_for('download_existing_word') }}"
+               class="download-btn word-btn">
+                ↓ Download Word
+            </a>
+        </div>
+    </section>
+
+    {% endif %}
+
+    <footer>
+        <p>AI Question Bank Generator | Powered by Gemini AI</p>
+    </footer>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Display selected PDF filename
+    const pdfInput = document.getElementById("pdfFile");
+    const fileName = document.getElementById("fileName");
+
+    pdfInput.addEventListener("change", function () {
+        if (this.files.length > 0) {
+            fileName.textContent = "✓ " + this.files[0].name;
+        } else {
+            fileName.textContent = "No file selected";
+        }
+    });
+</script>
+
+{% if summary %}
+
+<script>
+    const bloomLabels = {{ bloom_labels | tojson }};
+    const bloomValues = {{ bloom_values | tojson }};
+
+    const ctx = document.getElementById('bloomChart');
+
+    new Chart(ctx, {
+        type: 'bar',
+
+        data: {
+            labels: bloomLabels,
+
+            datasets: [{
+                label: 'Number of Questions',
+                data: bloomValues,
+                backgroundColor: [
+                    '#818cf8',
+                    '#6366f1',
+                    '#a78bfa',
+                    '#8b5cf6',
+                    '#c084fc',
+                    '#7c3aed'
+                ],
+                borderRadius: 8,
+                borderSkipped: false,
+                maxBarThickness: 65
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    },
+                    grid: {
+                        color: '#eef0f7'
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+{% endif %}
+
+</body>
+</html>
