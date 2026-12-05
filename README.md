@@ -79,6 +79,20 @@ Open your browser at:
 7. View the generated questions and Bloom's level chart.
 8. Download the question paper in PDF or Word format.
 
+## Screenshots
+
+### Home Page
+![Home Page](screenshots/home.png)
+
+### Generated Questions
+![Generated Questions](screenshots/generated_questions.png)
+
+### Bloom's Level Chart
+![Bloom Chart](screenshots/bloom_chart.png)
+
+### Generated Question Paper
+![Question Paper](screenshots/question_paper.png)
+
 ## GitHub Repository
 [AI Question Bank Generator](https://github.com/Namratha-135/AI-Question-Bank-Generator)
 
