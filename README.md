@@ -1,4 +1,4 @@
-# AI-Based Question Bank Generator and Bloom's Level Analyzer
+# AI-Based Question Bank Generator with Bloom's Level Analyzer
 
 ## Project Overview
 An AI-powered web application that generates multiple-choice and descriptive questions from uploaded PDF study materials using Google Gemini AI. It classifies questions according to Bloom's Taxonomy and automatically allocates marks.
